@@ -10,7 +10,7 @@ import { exportToExcel } from "../../utils/useExportXlsx";
 import DecodeToken from "../../api/decode";
 import useUser from "../../hooks/user/useUser";
 import InvoicePrinter from "../../components/shared/invoiceQzTry";
-import InvoiceModal from "../../components/shared/invoiceModal"
+import { Select } from "../../components/ui/select"
 
 export default function Invoices () {
     const {isLoading, invoices, totalPages, totalCount, GET_InvoicesByDate, GET_InvoicesToExport} = useReport();
@@ -51,7 +51,7 @@ export default function Invoices () {
             />
             <section className=" container mx-auto max-w-7xl 2xl:max-w-[90%]">
                 {/* Filtro de fecha */}
-                <div className="bg-[#841A1A] text-amber-100 w-full rounded-lg shadow p-6 ">
+                <div className="bg-foreground text-amber-100 w-full rounded-lg shadow p-6 ">
                     <h1 className="text-lg font-semibold">Búsqueda por Fecha</h1>
                     <p className="text-xs">Selecciona la fecha de la factura a buscar</p>
                     <section className="flex items-center justify-between gap-4">
@@ -63,17 +63,18 @@ export default function Invoices () {
                         onChange={(e) => setDate(e.target.value)}
                         />
                         {token?.rol === "admin" && (
-                            <select 
+                            <Select 
                                 type="text" 
                                 className="px-4 py-2 rounded-lg mt-4 border-b focus:outline-none cursor-pointer"
                                 value={isUser}
-                                onChange={(e) => setUser(e.target.value)}
-                            >
-                            <option value={token?.id}>Todas</option>
-                            {usersPOS?.map(u => (
-                                <option value={u.id}>{u.name}</option>
-                            ))}
-                        </select>
+                                onChange={(value) => setUser(value)}
+                                options={[
+                                    { value: token.id, label: "Todas" },
+                                    ...(usersPOS.map((u) => ({
+                                        value: u.id, label: u.name
+                                    })))
+                                ]}
+                            />
                         )}
                         </div>
                         {token?.rol === "admin" && (
