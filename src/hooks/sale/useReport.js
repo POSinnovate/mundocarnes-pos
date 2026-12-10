@@ -23,11 +23,13 @@ export default function useReport() {
       const res = await axiosInstance.get(
         `/posinnovate/siigo/sale/report/invoice/pos?${params.toString()}`
       );
-      const {invoices, totalCount, totalPages } = res.data
+      const { invoices = [], totalCount = 0, totalPages = 1 } = Array.isArray(res?.data)
+        ? { invoices: res.data, totalCount: res.data.length, totalPages: 1 }
+        : (res?.data || {});
 
       setInvoices(invoices);
-      setTotalPages(totalPages)
-      setTotalCount(totalCount)
+      setTotalPages(totalPages || 1)
+      setTotalCount(totalCount ?? 0)
     } catch (error) {
       console.error("Error fetching invoices:", error);
     } finally {

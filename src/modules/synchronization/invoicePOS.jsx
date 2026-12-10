@@ -108,14 +108,20 @@ export default function InvoicePOS () {
                     type="date"
                     className="px-4 py-2 rounded-lg mt-4 border-b focus:outline-none cursor-pointer"
                     value={date}
-                    onChange={(e) => setDate(e.target.value)}
+                    onChange={(e) => {
+                        setDate(e.target.value);
+                        setLocalPage(1);
+                    }}
                     />
                     {token?.rol === "admin" && (
                         <select 
                             type="text" 
                             className="px-4 py-2 rounded-lg mt-4 border-b focus:outline-none cursor-pointer"
                             value={user}
-                            onChange={(e) => setUser(e.target.value)}
+                            onChange={(e) => {
+                                setUser(e.target.value);
+                                setLocalPage(1);
+                            }}
                         >
                         <option value={token?.id}>Todas</option>
                         {usersPOS?.map(u => (
