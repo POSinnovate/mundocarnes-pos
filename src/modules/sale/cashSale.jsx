@@ -603,10 +603,15 @@ export default function CashSale() {
         const invoiceData = {
             ...isBuildInvoice, 
             mail: { send: selectedCustomer?.identification === "222222222222" ? false : true },
-            customer: selectedCustomer,
-            customerName: selectedCustomer?.name?.join(" ") || "Consumidor Final",
+            client: selectedCustomer?.id || "36faa3ab-12cf-45b8-b144-d3c91e6731d2",
+            customer: {
+                identification: selectedCustomer?.identification || "222222222222",
+            },
+            customerName: Array.isArray(selectedCustomer?.name)
+                ? selectedCustomer.name.join(" ")
+                : (selectedCustomer?.name || "Consumidor Final"),
             customerCC: selectedCustomer?.identification || "222222222222",
-            customerAddress: selectedCustomer?.address?.address || "Sin Direccioón",
+            customerAddress: selectedCustomer?.address?.address || "Sin Dirección",
             items, 
             invoiceItem: itemsPOS, 
             subtotal: parseFloat(subtotal.toFixed(2)), 

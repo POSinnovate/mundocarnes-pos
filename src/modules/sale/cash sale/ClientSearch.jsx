@@ -5,25 +5,12 @@ import { toast } from "react-hot-toast";
 import useCustomerSiigo from "../../../hooks/siigo/useCustomer";
 
 const LOCAL_DEFAULT_CUSTOMER = {
-  person_type: "Person",
-  id_type: "13",
+  id: "36faa3ab-12cf-45b8-b144-d3c91e6731d2",
   identification: "222222222222",
-  branch_office: 0,
   name: ["Consumidor", "Final"],
   address: {
     address: "Sin Dirección",
-    city: {},
-    postal_code: null,
   },
-  phones: [],
-  contacts: [
-    {
-      first_name: "Consumidor",
-      last_name: "Final",
-      email: null,
-      phone: {},
-    },
-  ],
 };
 
 
@@ -36,49 +23,15 @@ export default function ClientSearch({ setCustomer, selectedCustomer }) {
 
   const CONSUMIDOR_FINAL_DOCUMENT = "222222222222";
 
-  // Convertir cliente Siigo a tu estructura (con null por defecto)
-  const mapCustomer = (client) => {
-    const city = client?.address?.city || {};
-
-    return {
-      person_type: client.person_type || 'Person',
-      id_type: client.id_type?.code || "13",
-      identification: client.identification || "222222222222",
-      branch_office: client.branch_office || 0,
-      name: client.name || [ "Consumidor", "Final" ],
-      address: {
-        address: client.address?.address || "Sin Dirección",
-        city: {
-          country_code: city.country_code || null,
-          country_name: city.country_name || null,
-          state_code: city.state_code || null,
-          state_name: city.state_name || null,
-          city_code: city.city_code || null,
-          city_name: city.city_name || null,
-        },
-        postal_code: client.address?.postal_code || null,
-      },
-      phones: [
-        {
-          indicative: client.phones?.[0]?.indicative || null,
-          number: client.phones?.[0]?.number || null,
-          extension: client.phones?.[0]?.extension || null,
-        },
-      ],
-      contacts: [
-        {
-          first_name: client.contacts?.[0]?.first_name || "Consumidor",
-          last_name: client.contacts?.[0]?.last_name || "Final",
-          email: client.contacts?.[0]?.email || "consumidorfinal@gmail.com",
-          phone: {
-            indicative: client.contacts?.[0]?.phone?.indicative || null,
-            number: client.contacts?.[0]?.phone?.number || null,
-            extension: client.contacts?.[0]?.phone?.extension || null,
-          },
-        },
-      ],
-    };
-  };
+  // Extraer solo los datos necesarios del cliente para el POS y Siigo
+  const mapCustomer = (client) => ({
+    id: client?.id || "36faa3ab-12cf-45b8-b144-d3c91e6731d2",
+    identification: client?.identification || "222222222222",
+    name: client?.name || ["Consumidor", "Final"],
+    address: {
+      address: client?.address?.address || "Sin Dirección",
+    },
+  });
 
   const loadDefaultCustomer = async () => {
     try {
