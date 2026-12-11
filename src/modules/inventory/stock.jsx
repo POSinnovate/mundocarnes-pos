@@ -55,7 +55,7 @@ export default function Stock () {
 
         // aquí llamas tu endpoint
         try {
-            const res = await axiosInstance.post('/posinnovate/siigo/stock', data)
+            const res = await axiosInstance.post('/posinnovate/stock', data)
             toast.success(res.message)
         } catch (error) {
             toast.error(error.message)

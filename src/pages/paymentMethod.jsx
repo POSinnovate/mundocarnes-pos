@@ -90,7 +90,7 @@ export default function PaymentMethodPage() {
 
             console.log(form)
 
-            const res = await axiosInstance.put(`/posinnovate/siigo/subscription/renovation`, form);
+            const res = await axiosInstance.put(`/posinnovate/subscription/renovation`, form);
             toast.success(res?.data?.message || "Comprobante enviado")
             setReceiptFile(null);
             setShowInvoice(true);

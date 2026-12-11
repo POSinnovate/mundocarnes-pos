@@ -16,7 +16,7 @@ export default function useBranch () {
             if (!token) return
 
             const company = token.company
-            const res = await axiosInstance.get(`/posinnovate/siigo/branch/${company}`)
+            const res = await axiosInstance.get(`/posinnovate/branch/${company}`)
             setBranchs(res.data)
     
         } catch (error) {
@@ -35,7 +35,7 @@ export default function useBranch () {
 
             const company = token.company
             const data = {...branch, company}
-            const res = await axiosInstance.post('/posinnovate/siigo/branch', data)
+            const res = await axiosInstance.post('/posinnovate/branch', data)
             toast.success(res.message)
             
         } catch (error) {
@@ -51,7 +51,7 @@ export default function useBranch () {
             setLoading(true)
 
             console.log(data)
-            const res = await axiosInstance.put('/posinnovate/siigo/branch', data)
+            const res = await axiosInstance.put('/posinnovate/branch', data)
             toast.success(res.message)
 
         } catch (error) {

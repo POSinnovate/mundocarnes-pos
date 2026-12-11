@@ -19,7 +19,7 @@ export default function useUser() {
             const company = token.company;
 
             const res = await axiosInstance.get(
-                `/posinnovate/siigo/user/${company}`
+                `/posinnovate/user/${company}`
             );
 
             setAllUsers(res.data);
@@ -38,7 +38,7 @@ export default function useUser() {
             if (!token) return
 
             const company = token.company
-            const res = await axiosInstance.get(`/posinnovate/siigo/user/pos/${company}`)
+            const res = await axiosInstance.get(`/posinnovate/user/pos/${company}`)
 
             setUsersPOS(res.data)
         } catch (error) {
@@ -57,7 +57,7 @@ export default function useUser() {
 
             const company = token.company
             const data = {...user, company}
-            const res = await axiosInstance.post('/posinnovate/siigo/user/pos', data)
+            const res = await axiosInstance.post('/posinnovate/user/pos', data)
 
             GET_UsersPOS()
             toast.success(res.message)
@@ -72,7 +72,7 @@ export default function useUser() {
         try {
             setLoading(true)
 
-            const res = await axiosInstance.put('/posinnovate/siigo/user', data)
+            const res = await axiosInstance.put('/posinnovate/user', data)
         
             GET_UsersPOS()
             toast.success(res.message)

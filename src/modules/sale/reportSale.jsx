@@ -20,7 +20,7 @@ const useFetchCashSessions = (fecha) => {
       // Aquí iría tu llamada real:
     const token = DecodeToken()
     const company = token.company
-    const res = await axiosInstance.get(`/posinnovate/siigo/sale/report/day/${fecha}/${company}`)
+    const res = await axiosInstance.get(`/posinnovate/sale/report/day/${fecha}/${company}`)
     const mockData = res.data;
     //console.log("Sesiones de caja obtenidas:", mockData);
 

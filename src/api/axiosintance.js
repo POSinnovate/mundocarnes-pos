@@ -6,7 +6,7 @@ const api = axios.create({
   timeout: 105000 // 105s para dar margen a que el backend procese los 90s de Siigo
 });
 
-const TIMEOUT_MESSAGE = "⚠️ Siigo demoró mucho en su respuesta, la factura puede haberse hecho. Por seguridad el POS no la guardará, verifica en Siigo y aplica nota de crédito antes de intentar.";
+const TIMEOUT_MESSAGE = "La solicitud tardó demasiado en responder. Por favor verifica antes de reintentar.";
 
 const axiosInstance = {
   async get(url, config = {}) {

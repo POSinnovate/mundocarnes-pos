@@ -21,7 +21,7 @@ export default function useReport() {
       const params = new URLSearchParams({...filters, company})
 
       const res = await axiosInstance.get(
-        `/posinnovate/siigo/sale/report/invoice/pos?${params.toString()}`
+        `/posinnovate/sale/report/invoice/pos?${params.toString()}`
       );
       const { invoices = [], totalCount = 0, totalPages = 1 } = Array.isArray(res?.data)
         ? { invoices: res.data, totalCount: res.data.length, totalPages: 1 }
@@ -44,7 +44,7 @@ export default function useReport() {
 
       const company = token.company;
 
-      const res = await axiosInstance.get(`/posinnovate/siigo/sale/report/invoice/pos/by/${date}/${company}/${user}`);
+      const res = await axiosInstance.get(`/posinnovate/sale/report/invoice/pos/by/${date}/${company}/${user}`);
       return res.data
     
     } catch (error) {
@@ -60,7 +60,7 @@ export default function useReport() {
       if (!token) return
 
       const company = token.company
-      const res = await axiosInstance.get(`/posinnovate/siigo/sale/report/session/${company}/${from}/${to}`)
+      const res = await axiosInstance.get(`/posinnovate/sale/report/session/${company}/${from}/${to}`)
       setSessionStatic(res.data)
       
     } catch (error) {

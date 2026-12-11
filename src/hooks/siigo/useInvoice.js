@@ -36,7 +36,7 @@ export default function useInvoiceSiigo() {
 
         if (baseData.items.length > 0) {
           // 1) Crear factura en Siigo
-          const resSiigo = await axiosInstance.post(`/posinnovate/siigo/sale/invoice`, baseData);
+          const resSiigo = await axiosInstance.post(`/posinnovate/sale/invoice`, baseData);
           toast.success(resSiigo.message || "Factura creada en Siigo");
 
           const siigoInvoice = resSiigo.data ?? {};
@@ -51,7 +51,7 @@ export default function useInvoiceSiigo() {
             try {
               await new Promise(r => setTimeout(r, 3000));
               const invoiceWithCufe = await axiosInstance.get(
-                `/posinnovate/siigo/sale/invoice/by/${code}/${company}`
+                `/posinnovate/sale/invoice/by/${code}/${company}`
               );
               cufe = invoiceWithCufe?.data?.stamp?.cufe ?? "Documento en proceso de validación DIAN...";
             } catch (error) {
@@ -69,7 +69,7 @@ export default function useInvoiceSiigo() {
         console.log("Guardando en POS (Directo):", payloadPOS);
 
         // 3) Guardar en base local del POS
-        const resPOS = await axiosInstance.post(`/posinnovate/siigo/sale/invoice/pos`, payloadPOS);
+        const resPOS = await axiosInstance.post(`/posinnovate/sale/invoice/pos`, payloadPOS);
         toast.success(resPOS?.message || "Venta guardada en POS");
 
         return resPOS?.data;
@@ -89,22 +89,14 @@ export default function useInvoiceSiigo() {
         console.log("Guardando en POS (Asíncrono 5 min):", payloadPOS);
 
         // Guardar directamente en base local sin esperar a Siigo
-        const resPOS = await axiosInstance.post(`/posinnovate/siigo/sale/invoice/pos`, payloadPOS);
+        const resPOS = await axiosInstance.post(`/posinnovate/sale/invoice/pos`, payloadPOS);
         toast.success("Venta guardada en POS. Se sincronizará con Siigo en segundo plano.");
 
         return resPOS?.data;
       }
     } catch (error) {
       console.error("Error al facturar:", error);
-      const isTimeout = error?.code === 504 || 
-                        error?.code === 'ECONNABORTED' || 
-                        error?.message?.toLowerCase()?.includes('timeout') ||
-                        error?.message?.toLowerCase()?.includes('demoró');
-
-      let errorMsg = error?.message || error?.response?.data?.message || "Error al procesar la factura";
-      if (isTimeout) {
-        errorMsg = "⚠️ Siigo demoró mucho en su respuesta, la factura puede haberse hecho. Por seguridad el POS no la guardará, verifica en Siigo y aplica nota de crédito antes de intentar.";
-      }
+      const errorMsg = error?.message || error?.response?.data?.message || "Error al procesar la factura";
       toast.error(errorMsg, { duration: 15000 });
     } finally {
       setLoading(false);

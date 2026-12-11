@@ -18,7 +18,7 @@ export default function Login() {
     setLoading(true);
     let res
     try {
-      res = await axiosInstance.post("/posinnovate/siigo/auth/login", user)
+      res = await axiosInstance.post("/posinnovate/auth/login", user)
       setMessage(res.message)
       sessionStorage.setItem("token", res.token)
 

@@ -16,7 +16,7 @@ export default function usePaymentMethod () {
             if (!token) return;
             const company = token.company;
 
-            const res = await axiosInstance.get(`/posinnovate/siigo/sale/payment/method/${company}`);
+            const res = await axiosInstance.get(`/posinnovate/sale/payment/method/${company}`);
             setPaymentMethodSiigo(res.data);
         } catch (error) {
             toast.error(error.message);
@@ -31,7 +31,7 @@ export default function usePaymentMethod () {
             if (!token) return;
             const company = token.company;
 
-            const res = await axiosInstance.get(`/posinnovate/siigo/sale/payment/method/pos/${company}`)
+            const res = await axiosInstance.get(`/posinnovate/sale/payment/method/pos/${company}`)
             setPaymentMethods(res.data)
         } catch (error) {
             toast.error(error.message)
@@ -49,7 +49,7 @@ export default function usePaymentMethod () {
             const company = token.company;
 
             const data = {...paymentMethod, company}
-            const res = await axiosInstance.post('/posinnovate/siigo/sale/payment/method/pos', data)
+            const res = await axiosInstance.post('/posinnovate/sale/payment/method/pos', data)
 
             toast.success(res.message)
         } catch (error) {

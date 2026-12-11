@@ -16,7 +16,7 @@ export default function useInvoiceResolution () {
             if (!token) return
 
             const company = token.company
-            const res = await axiosInstance.get(`/posinnovate/siigo/sale/invoice/resolution/pos/${company}`)
+            const res = await axiosInstance.get(`/posinnovate/sale/invoice/resolution/pos/${company}`)
             setInvoiceResolution(res.data)
         } catch (error) {
             toast.error(error.message)
@@ -32,7 +32,7 @@ export default function useInvoiceResolution () {
             if (!token) return;
 
             const company = token.company;
-            const res = await axiosInstance.get(`/posinnovate/siigo/sale/invoice/type/${company}`)
+            const res = await axiosInstance.get(`/posinnovate/sale/invoice/type/${company}`)
             const types = res.data
             setInvoiceResolutionSiigo(types)
             console.log("Resoluciones de Siigo:", types)
@@ -50,7 +50,7 @@ export default function useInvoiceResolution () {
             
             const company = token.company
             const data = {...resolution, company}
-            const response = await axiosInstance.post('/posinnovate/siigo/sale/invoice/resolution/pos', data)
+            const response = await axiosInstance.post('/posinnovate/sale/invoice/resolution/pos', data)
 
             toast.success(response.message)
         } catch (error) {

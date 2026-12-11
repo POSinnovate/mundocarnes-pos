@@ -17,7 +17,7 @@ export default function useCostCenter () {
             if (!token) return
             const company = token.company
 
-            const res = await axiosInstance.get(`/posinnovate/siigo/sale/costcenter/${company}`)
+            const res = await axiosInstance.get(`/posinnovate/sale/costcenter/${company}`)
             setCostCenterSiigo(res.data)
         } catch (error) {
             toast.error(error.message)
@@ -34,7 +34,7 @@ export default function useCostCenter () {
             if (!token) return
             const company = token.company
             
-            const res = await axiosInstance.get(`/posinnovate/siigo/sale/costcenter/pos/${company}`)
+            const res = await axiosInstance.get(`/posinnovate/sale/costcenter/pos/${company}`)
             setCostCenters(res.data)
         } catch (error) {
             toast.error(error.message)
@@ -51,7 +51,7 @@ export default function useCostCenter () {
             const company = token.company
 
             const data = {...costCenter, company}
-            const res = await axiosInstance.post(`/posinnovate/siigo/sale/costcenter/pos`, data)
+            const res = await axiosInstance.post(`/posinnovate/sale/costcenter/pos`, data)
 
             toast.success(res.message)
             setCostCenters(res.data)

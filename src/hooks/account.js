@@ -17,7 +17,7 @@ export default function useAccount () {
             if (!token) return
 
             const company = token.company
-            const res = await axiosInstance.get(`/posinnovate/siigo/account/${company}`)
+            const res = await axiosInstance.get(`/posinnovate/account/${company}`)
             setAccount(res.data)
         } catch (error) {
             setAccount([])
@@ -36,7 +36,7 @@ export default function useAccount () {
 
             const company = token.company
             const data = {...account, company}
-            const res = axiosInstance.post('/posinnovate/siigo/account', data)
+            const res = axiosInstance.post('/posinnovate/account', data)
 
             toast.success(res.message)
             GET_Account()
@@ -51,7 +51,7 @@ export default function useAccount () {
         try {
             setLoading(true)
 
-            const res = axiosInstance.put('/posinnovate/siigo/account', data)
+            const res = axiosInstance.put('/posinnovate/account', data)
             toast.success(res.message)
             GET_Account()
         } catch (error) {

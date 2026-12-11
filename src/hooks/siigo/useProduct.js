@@ -16,7 +16,7 @@ export default function useProductSiigo () {
             if (!token) return
         
             const company = token.company
-            const res = await axiosInstance.post('/posinnovate/siigo/product', {company})
+            const res = await axiosInstance.post('/posinnovate/product', {company})
             toast.success(res.message)
         } catch (error) {
             toast.error(error.message)
@@ -33,7 +33,7 @@ export default function useProductSiigo () {
         
             const company = token.company
             const params = new URLSearchParams(filters)
-            const res = await axiosInstance.get(`/posinnovate/siigo/product/${company}?${params.toString()}`)
+            const res = await axiosInstance.get(`/posinnovate/product/${company}?${params.toString()}`)
             return res
         } catch (error) {
             toast.error(error.message)
@@ -50,7 +50,7 @@ export default function useProductSiigo () {
         
             const company = token.company
             const params = new URLSearchParams({code})
-            const res = await axiosInstance.get(`/posinnovate/siigo/product/${company}?${params.toString()}`);
+            const res = await axiosInstance.get(`/posinnovate/product/${company}?${params.toString()}`);
             const productSiigo = res.data[0]
             return productSiigo
         } catch (error) {
@@ -67,7 +67,7 @@ export default function useProductSiigo () {
 
             const company = token.company
             const params = new URLSearchParams({name, page: 1, limit: 5})
-            const res = await axiosInstance.get(`/posinnovate/siigo/product/${company}?${params.toString()}`);
+            const res = await axiosInstance.get(`/posinnovate/product/${company}?${params.toString()}`);
             
             setProducts(res.data || [])
         } catch (error) {
@@ -81,7 +81,7 @@ export default function useProductSiigo () {
         try {
             setLoading(true)
 
-            const res = await axiosInstance.put(`/posinnovate/siigo/product`, data)
+            const res = await axiosInstance.put(`/posinnovate/product`, data)
             toast.success(res.message)
         } catch (error) {
             toast.error(error.message)

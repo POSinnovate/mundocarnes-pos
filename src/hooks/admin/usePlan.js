@@ -14,7 +14,7 @@ export default function usePlan() {
             if (!token) return;
 
             const admin = token.id;
-            const response =  await axiosInstance.get(`/posinnovate/siigo/admin/plan/${admin}`);
+            const response =  await axiosInstance.get(`/posinnovate/admin/plan/${admin}`);
             setPlan(response.data);
         } catch (error) {
             toast.error(error.message)

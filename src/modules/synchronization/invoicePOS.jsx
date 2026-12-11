@@ -74,7 +74,7 @@ export default function InvoicePOS () {
         try {
             //console.log("Data enviada: ", selectedInvoices)
             setSynchroning(true)
-            const res = await axiosInstance.post("/posinnovate/siigo/sync/invoice", selectedInvoices);
+            const res = await axiosInstance.post("/posinnovate/sync/invoice", selectedInvoices);
 
             GET_InvoicesByDate({
                 date,

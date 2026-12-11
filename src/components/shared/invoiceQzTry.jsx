@@ -47,7 +47,7 @@ QPaP+tXAMtcm5OQtiVuURG916Gu5QmHXRg==
   // Configurar Firma
   qz.security.setSignatureAlgorithm("SHA512");
   qz.security.setSignaturePromise(async (toSign) => {
-    const res = await axiosInstance.post("/posinnovate/siigo/qz/sign", { toSign })
+    const res = await axiosInstance.post("/posinnovate/qz/sign", { toSign })
       .then(signature => {
         console.log(signature)
         return String(signature).trim();

@@ -17,7 +17,7 @@ export default function useWarehouse() {
             if (!token) return
 
             const company = token.company
-            const res = await axiosInstance.get(`/posinnovate/siigo/inventory/warehouse/${company}`)
+            const res = await axiosInstance.get(`/posinnovate/inventory/warehouse/${company}`)
 
             setWarehouseSiigo(res?.data)
         } catch (error) {
@@ -33,7 +33,7 @@ export default function useWarehouse() {
             if(!token) return
 
             const company = token.company
-            const res = await axiosInstance.get(`/posinnovate/siigo/inventory/warehouse/pos/${company}`)
+            const res = await axiosInstance.get(`/posinnovate/inventory/warehouse/pos/${company}`)
             
             setWarehouses(res?.data)
         } catch (error) {
@@ -51,7 +51,7 @@ export default function useWarehouse() {
 
             const company = token.company
             const data = { ...warehouse, company}
-            const res = await axiosInstance.post('/posinnovate/siigo/inventory/warehouse/pos', data)
+            const res = await axiosInstance.post('/posinnovate/inventory/warehouse/pos', data)
 
             toast.success(res?.message)
         } catch (error) {

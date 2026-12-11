@@ -15,7 +15,7 @@ export default function useCreditNote () {
             if (!token) return
 
             const company = token.company
-            const res = await axiosInstance.get(`/posinnovate/siigo/creditnote/by/${company}/${date}`)
+            const res = await axiosInstance.get(`/posinnovate/creditnote/by/${company}/${date}`)
             setCreditNotes(res.data)
         } catch (error) {
             toast.error(error.message, {duration: 9000})

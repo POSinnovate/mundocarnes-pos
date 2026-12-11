@@ -14,7 +14,7 @@ export default function useAdmin() {
             if (!token) return;
 
             const admin = token.id;
-            const response =  await axiosInstance.get(`/posinnovate/siigo/admin/data/${admin}`);
+            const response =  await axiosInstance.get(`/posinnovate/admin/data/${admin}`);
             setAdmin(response.data);
         } catch (error) {
             toast.error(error.message)

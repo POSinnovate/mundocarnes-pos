@@ -15,7 +15,7 @@ export default function useCompany() {
             if (!token) return;
 
             const company = token.company;
-            const response =  await axiosInstance.get(`/posinnovate/siigo/admin/company/${company}`);
+            const response =  await axiosInstance.get(`/posinnovate/admin/company/${company}`);
             setCompany(response.data);
         } catch (error) {
             toast.error(error.message)

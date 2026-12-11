@@ -21,7 +21,7 @@ export default function useMovement() {
 
             const company = token.company
             const params = new URLSearchParams(filters)
-            const res = await axiosInstance.get(`/posinnovate/siigo/inventory/movement/${company}?${params.toString()}`)
+            const res = await axiosInstance.get(`/posinnovate/inventory/movement/${company}?${params.toString()}`)
             
             setMovements(res?.data)
             setPages(res?.pages)
@@ -42,7 +42,7 @@ export default function useMovement() {
 
             const company = token.company
             const params = new URLSearchParams(filters)
-            const res = await axiosInstance.get(`/posinnovate/siigo/inventory/movement/product/${company}?${params.toString()}`)
+            const res = await axiosInstance.get(`/posinnovate/inventory/movement/product/${company}?${params.toString()}`)
             
             setMovementProducts(res?.data)
             setPages(res?.pages)

@@ -18,7 +18,7 @@ export default function useCustomerSiigo() {
             const company = token.company;
 
             const res = await axiosInstance.get(
-                `/posinnovate/siigo/customer/all/${company}`
+                `/posinnovate/customer/all/${company}`
             );
 
             setAllCustomers(res.data || []);
@@ -37,7 +37,7 @@ export default function useCustomerSiigo() {
             if (!token) return
         
             const company = token.company
-            const res = await axiosInstance.get(`/posinnovate/siigo/customer/by/${company}/${identification}`);
+            const res = await axiosInstance.get(`/posinnovate/customer/by/${company}/${identification}`);
             const customer = res.data
             return customer
         } catch (error) {

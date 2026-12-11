@@ -12,7 +12,7 @@ export function useCashSession () {
         try {
             setLoading(true)
 
-            const res = await axiosInstance.get(`/posinnovate/siigo/sale/report/by/${id}`)
+            const res = await axiosInstance.get(`/posinnovate/sale/report/by/${id}`)
             setSession(res.data)
         } catch (error) {
             toast.error(error.message)
@@ -32,7 +32,7 @@ export function useCashSession () {
             const company = token.company
             const data = {...sessionCash, opened_by, company}
             console.log("Session abierta: ", data)
-            const res = await axiosInstance.post( "/posinnovate/siigo/sale/cash/open", data);
+            const res = await axiosInstance.post( "/posinnovate/sale/cash/open", data);
 
             toast.success(res.message)
 
@@ -51,7 +51,7 @@ export function useCashSession () {
             if (!token) return
 
             const company = token.company
-            const res = await axiosInstance.post('/posinnovate/siigo/creditnote', {company})
+            const res = await axiosInstance.post('/posinnovate/creditnote', {company})
             toast.success(res.message)
             
             return true
@@ -67,7 +67,7 @@ export function useCashSession () {
         try {
             setLoading(true)
 
-            const res = await axiosInstance.put( `/posinnovate/siigo/sale/cash/close`, data )
+            const res = await axiosInstance.put( `/posinnovate/sale/cash/close`, data )
             toast.success(res.message)
         } catch (error) {
             toast.error(error.message)
@@ -94,7 +94,7 @@ export function useSessionId() {
             if (!token) return;
 
             const { company } = token;
-            const res = await axiosInstance.get(`/posinnovate/siigo/sale/cash/${company}/${point}`);
+            const res = await axiosInstance.get(`/posinnovate/sale/cash/${company}/${point}`);
 
             setSessionId(res.data);
         } catch (err) {
