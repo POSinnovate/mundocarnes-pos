@@ -518,12 +518,14 @@ export default function CashSale() {
         }
 
         const hasElectronicPayment = receipt_transfer > 0 || receipt_datafono > 0 || receipt_davivienda > 0;
+        const invoiceTotal = Number(total.toFixed(2));
         if (hasElectronicPayment) {
             const paymentsTotal = Number(payments.reduce((sum, p) => sum + Number(p.value || 0), 0).toFixed(2));
-            const invoiceTotal = Number(total.toFixed(2));
             if (Math.abs(paymentsTotal - invoiceTotal) > 0.01) {
                 return toast.error("El total de los métodos de pago debe ser igual al total de la factura para transferencias o datáfono");
             }
+        } else if (Number(receipt_cash.toFixed(2)) < invoiceTotal - 0.01) {
+            return toast.error("El monto en efectivo no puede ser menor al total de la factura");
         }
 
         const itemsNotDian = activeTab.cart.filter(it => it.dian === 0)
