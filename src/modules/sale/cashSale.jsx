@@ -517,6 +517,15 @@ export default function CashSale() {
             return toast.error("No hay cliente seleccionado, intentalo de nuevo")
         }
 
+        const hasElectronicPayment = receipt_transfer > 0 || receipt_datafono > 0 || receipt_davivienda > 0;
+        if (hasElectronicPayment) {
+            const paymentsTotal = Number(payments.reduce((sum, p) => sum + Number(p.value || 0), 0).toFixed(2));
+            const invoiceTotal = Number(total.toFixed(2));
+            if (Math.abs(paymentsTotal - invoiceTotal) > 0.01) {
+                return toast.error("El total de los métodos de pago debe ser igual al total de la factura para transferencias o datáfono");
+            }
+        }
+
         const itemsNotDian = activeTab.cart.filter(it => it.dian === 0)
         let paymentDian = payments
         if (itemsNotDian.length > 0 && receipt_transfer === 0 && receipt_datafono === 0 && receipt_davivienda === 0) {
