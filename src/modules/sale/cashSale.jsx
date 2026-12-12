@@ -345,8 +345,8 @@ export default function CashSale() {
             const found = { ...newCart[existingIndex] };
             found.quantity += 1
             found.subtotal = product.subtotal * found.quantity
-            found.tax5 = found.tax5 > 0 && Number( (found.subtotal * 0.05).toFixed(2) ); // si tu iva es por unidad ajustar según lógica
-            found.tax19 = found.tax19 > 0 && Number( (found.subtotal * 0.19).toFixed(2) )
+            found.tax5 = found.tax5 > 0 ? Number( (found.subtotal * 0.05).toFixed(2) ) : 0; // si tu iva es por unidad ajustar según lógica
+            found.tax19 = found.tax19 > 0 ? Number( (found.subtotal * 0.19).toFixed(2) ) : 0;
             found.total = found.subtotal + found.tax5 + found.tax19
             newCart[existingIndex] = found;
             return { ...tab, cart: newCart };
@@ -596,9 +596,9 @@ export default function CashSale() {
             product_barcode: it.code,
             quantity: it.quantity,
             unit_price: it.base_price,
-            tax0: it.tax0,
-            tax5: it.tax5,
-            tax19: it.tax19,
+            tax0: Number(it.tax0 || 0),
+            tax5: Number(it.tax5 || 0),
+            tax19: Number(it.tax19 || 0),
             total: it.total,
             dian: it.dian,
             has_stock: it.has_stock,
