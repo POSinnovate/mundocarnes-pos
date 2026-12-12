@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import toast from "react-hot-toast";
 
 import axiosInstance from "../../api/axiosintance";
@@ -6,6 +6,7 @@ import DecodeToken from "../../api/decode";
 
 export default function useInvoiceSiigo() {
   const [isLoading, setLoading] = useState(false);
+  const isSubmittingRef = useRef(false);
 
   /**
    * Facturar venta:
@@ -13,17 +14,26 @@ export default function useInvoiceSiigo() {
    * @param {boolean} isDirect true = Facturación directa con Siigo en vivo, false = Facturación POS con sincronización en 5 min
    */
   const POST_InvoiceSiigo = async (invoice, isDirect = true) => {
+    if (isSubmittingRef.current) {
+      return;
+    }
+    isSubmittingRef.current = true;
     setLoading(true);
 
     const token = DecodeToken();
     if (!token) {
       setLoading(false);
+      isSubmittingRef.current = false;
       return;
     }
     const company = token.company;
+    const idempotency_key =
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
     // Datos base (los que se envían a Siigo o al POS)
-    const baseData = { ...invoice, company, seller: token.id };
+    const baseData = { ...invoice, company, seller: token.id, idempotency_key };
 
     try {
       if (isDirect) {
@@ -100,6 +110,7 @@ export default function useInvoiceSiigo() {
       toast.error(errorMsg, { duration: 15000 });
     } finally {
       setLoading(false);
+      isSubmittingRef.current = false;
     }
   };
 

@@ -488,6 +488,7 @@ export default function CashSale() {
       PROCESOS PARA IMPRIMIR FACTURA Y REGISTAR VENTA
     =========================================================================*/
     const [isInvoicePrinting, setIsInvoicePrinting] = useState(false);
+    const isSubmittingRef = useRef(false);
 
     useEffect(() => {
         useHandleInputChange(setBuildInvoice, "document.id", resolution?.siigo_id)
@@ -498,6 +499,10 @@ export default function CashSale() {
 
     // Confirmar pago: registrar venta + descontar stock + imprimir factura + limpiar carrito
     const handleConfirmPayment = async () => {
+        if (isSubmittingRef.current || isLoading) return;
+        isSubmittingRef.current = true;
+
+        try {
 
         if (!sessionId) {
             await retrySession()
@@ -650,6 +655,9 @@ export default function CashSale() {
             setPaymentValues({}); // limpiar pagos
             setSelectedCustomer(null); // limpiar cliente   
             setModeDatafono(false)
+        }
+        } finally {
+            isSubmittingRef.current = false;
         }
 
     };
@@ -953,7 +961,7 @@ export default function CashSale() {
                     </span>
                 </div>
 
-                <button onClick={() => handleConfirmPayment()} disabled={activeTab.cart.length === 0} className={`${sp?.status === "closed" && "cursor-not-allowed"} mt-4 bg-amber-200 text-foreground p-2 rounded font-semibold w-full`}>
+                <button onClick={() => handleConfirmPayment()} disabled={activeTab.cart.length === 0 || isLoading} className={`${(sp?.status === "closed" || isLoading || activeTab.cart.length === 0) ? "cursor-not-allowed opacity-70" : ""} mt-4 bg-amber-200 text-foreground p-2 rounded font-semibold w-full`}>
                     {isLoading ? 
                         <div className="flex justify-center items-center gap-2">
                             <Loader2 className="animate-spin mr-2 inline-block" />
