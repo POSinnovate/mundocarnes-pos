@@ -24,7 +24,6 @@ export default function AppLayout() {
     const daysRemaining = moment(plan?.end_date).diff(moment(today), 'days');
 
     const headerRef = useRef()
-    const suspensionRequestedRef = useRef(false)
     const navigate = useNavigate()
     const [contentHeight, setContentHeight] = useState("100vh");
     const [expanded, setExpanded] = useState(false);

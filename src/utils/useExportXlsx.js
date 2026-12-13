@@ -14,6 +14,8 @@ const flattenInvoices = (invoices) => {
   // Cabeceras de la tabla de Excel (Misma estructura que solicitaste)
   data.push([
     "Código Factura",
+    "Tipo",
+    "Estado",
     "Fecha",
     "Cliente",
     "Vendedor",
@@ -29,20 +31,27 @@ const flattenInvoices = (invoices) => {
 
   // Llenar las filas con los datos de las facturas
   invoices.forEach((invoice) => {
+    const isCreditNote =
+      invoice.type === "credit-note" ||
+      String(invoice.code || "").toUpperCase().startsWith("NC-");
+    const sign = isCreditNote ? -1 : 1;
+
     data.push([
       invoice.code,
+      isCreditNote ? "Nota Crédito" : "Factura",
+      invoice.status || "N/A",
       invoice.created_at,
       invoice.client || "N/A",
       invoice.vendedor || "N/A",
-      // Asegurando que los valores numéricos sean tratados como números
-      Number(invoice.subtotal) || 0, 
-      Number(invoice.tax0) || 0,
-      Number(invoice.tax5) || 0,
-      Number(invoice.tax19) || 0,
-      Number(invoice.total) || 0,
-      Number(invoice.receipt_cash) || 0,
-      Number(invoice.receipt_transfer) || 0,
-      Number(invoice.total_payment) || 0,
+      // Asegurando que los valores numéricos sean tratados como números (negativos si es nota crédito)
+      (Number(invoice.subtotal) || 0) * sign,
+      (Number(invoice.tax0) || 0) * sign,
+      (Number(invoice.tax5) || 0) * sign,
+      (Number(invoice.tax19) || 0) * sign,
+      (Number(invoice.total) || 0) * sign,
+      (Number(invoice.receipt_cash) || 0) * sign,
+      (Number(invoice.receipt_transfer) || 0) * sign,
+      (Number(invoice.total_payment) || 0) * sign,
     ]);
   });
 

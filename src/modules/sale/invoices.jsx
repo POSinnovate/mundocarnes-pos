@@ -20,13 +20,30 @@ export default function Invoices () {
     const today = moment().tz("America/Bogota").format("YYYY-MM-DD");
     const [isDate, setDate] = useState(today);
     const [isUser, setUser] = useState(token?.id)
+    const [statusFilter, setStatusFilter] = useState("");
+    const [totalFilter, setTotalFilter] = useState("");
+    const [debouncedTotal, setDebouncedTotal] = useState("");
     const [isPrintInvoice, setPrintInvoice] = useState(null);
     const [localPage, setLocalPage] = useState(1);
     const [exporting, setExporting] = useState(false)
 
     useEffect(() => {
-        GET_InvoicesByDate({date: isDate, user: isUser, page: localPage});
-    }, [isDate, isUser, localPage]);
+        const timer = setTimeout(() => {
+            setDebouncedTotal(totalFilter.trim());
+            setLocalPage(1);
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [totalFilter]);
+
+    useEffect(() => {
+        GET_InvoicesByDate({
+            date: isDate,
+            user: isUser,
+            page: localPage,
+            ...(statusFilter ? { status: statusFilter } : {}),
+            ...(debouncedTotal !== "" ? { total: debouncedTotal } : {}),
+        });
+    }, [isDate, isUser, localPage, statusFilter, debouncedTotal]);
 
     const handleExport = async () => {
         setExporting(true)
@@ -55,7 +72,7 @@ export default function Invoices () {
                     <h1 className="text-lg font-semibold">Búsqueda por Fecha</h1>
                     <p className="text-xs">Selecciona la fecha de la factura a buscar</p>
                     <section className="flex items-center justify-between gap-4">
-                        <div className="gap-4 flex items-center">
+                        <div className="gap-4 flex flex-wrap items-center">
                         <input
                         type="date"
                         className="px-4 py-2 rounded-lg mt-4 border-b focus:outline-none cursor-pointer"
@@ -64,6 +81,32 @@ export default function Invoices () {
                             setDate(e.target.value);
                             setLocalPage(1);
                         }}
+                        />
+                        <Select
+                            className="px-4 py-2 rounded-lg mt-4 border-b focus:outline-none cursor-pointer"
+                            value={statusFilter}
+                            onChange={(value) => {
+                                setStatusFilter(value);
+                                setLocalPage(1);
+                            }}
+                            options={[
+                                { value: "", label: "Todos los estados" },
+                                { value: "pending", label: "Pendiente (pending)" },
+                                { value: "synchronized", label: "Sincronizada (synchronized)" },
+                                { value: "syncing", label: "Sincronizando (syncing)" },
+                                { value: "failed", label: "Fallida (failed)" },
+                                { value: "credited", label: "Nota crédito (credited)" },
+                                { value: "active", label: "Activa (active)" },
+                            ]}
+                        />
+                        <input
+                            type="number"
+                            min="0"
+                            step="any"
+                            placeholder="Filtrar por total..."
+                            className="px-4 py-2 rounded-lg mt-4 border-b focus:outline-none w-44"
+                            value={totalFilter}
+                            onChange={(e) => setTotalFilter(e.target.value)}
                         />
                         {token?.rol === "admin" && (
                             <Select 
