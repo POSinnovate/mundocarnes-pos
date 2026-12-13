@@ -73,16 +73,16 @@ export default function Invoices () {
                     <p className="text-xs">Selecciona la fecha de la factura a buscar</p>
                     <section className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mt-4">
                         <div className="flex flex-col md:flex-row md:flex-wrap md:items-center gap-3 w-full md:w-auto">
-                        <input
-                        type="date"
-                        className="px-4 py-2 rounded-lg border-b focus:outline-none cursor-pointer w-full md:w-auto"
-                        value={isDate}
-                        onChange={(e) => {
-                            setDate(e.target.value);
-                            setLocalPage(1);
-                        }}
-                        />
-                        <div className="w-full md:w-52">
+                            <input
+                            type="date"
+                            className="px-4 py-2 rounded-lg border-b focus:outline-none cursor-pointer w-full md:w-auto"
+                            value={isDate}
+                            onChange={(e) => {
+                                setDate(e.target.value);
+                                setLocalPage(1);
+                            }}
+                            />
+                        <div className="w-full md:w-52 mr-12">
                             <Select
                                 className="px-4 py-2 rounded-lg border-b focus:outline-none cursor-pointer w-full"
                                 value={statusFilter}
