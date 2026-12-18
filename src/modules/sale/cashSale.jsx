@@ -31,7 +31,7 @@ export default function CashSale() {
     const {isLoading, POST_InvoiceSiigo} = useInvoiceSiigo()
     const {isLoadingSearch, products, GET_ProductSiigoByCode, GET_ProductSiigoByName} = useProductSiigo()
     const {salePoints, GET_SalePoint} = useSalePoint()      
-    const {sessionId, GET_SessionId} = useSessionId() 
+    const {sessionId, GET_SessionId, clearSessionId} = useSessionId() 
     const {invoicesResolution, GET_InvoiceResolution} = useInvoiceResolution()
 
     const [isModeDatafono, setModeDatafono] = useState(false)
@@ -113,22 +113,26 @@ export default function CashSale() {
         }
     }, [resolution, invoicesResolution])
 
-    const calledRef = useRef({});
+    const lastFetchedSessionKeyRef = useRef(null);
     useEffect(() => {
-        if (!sp || sp?.status !== "open") return;
+        if (!sp || sp?.status !== "open") {
+            lastFetchedSessionKeyRef.current = null;
+            clearSessionId();
+            return;
+        }
 
-        if (calledRef.current[sp.id]) return; // ya se llamó antes
+        const sessionKey = `${sp.id}-${sp.opened_at || "open"}`;
+        if (lastFetchedSessionKeyRef.current === sessionKey) return;
 
-        calledRef.current[sp?.id] = true;
-
-        GET_SessionId(sp?.id);
-    }, [sp]);
+        lastFetchedSessionKeyRef.current = sessionKey;
+        GET_SessionId(sp.id);
+    }, [sp?.id, sp?.status, sp?.opened_at]);
 
     //console.log("Punto de venta:", sp);
     //console.log("Sesión activa:", sessionId);
 
     async function retrySession() {
-        await GET_SessionId(sp?.id)
+        return await GET_SessionId(sp?.id)
     }
     async function retryResolution() {
         await GET_InvoiceResolution()
@@ -504,9 +508,10 @@ export default function CashSale() {
 
         try {
 
-        if (!sessionId) {
-            await retrySession()
-            if (!sessionId) {
+        let activeSessionId = sessionId;
+        if (!activeSessionId) {
+            activeSessionId = await retrySession();
+            if (!activeSessionId) {
                 return toast.error("No hay sesión de caja activa");
             }
         }
@@ -631,7 +636,7 @@ export default function CashSale() {
             receipt_datafono: parseFloat(receipt_datafono.toFixed(2)),
             repay: parseFloat(repay.toFixed(2)),
             total_payment: parseFloat(total_payment.toFixed(2)),
-            cash_session: sessionId
+            cash_session: activeSessionId
         }
 
         //console.log("Factura a imprimir: ", invoiceData)

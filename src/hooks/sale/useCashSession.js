@@ -87,20 +87,25 @@ export function useSessionId() {
     const [sessionId, setSessionId] = useState(null);
 
     const GET_SessionId = async (point) => {
-        if (!point) return;
+        if (!point) return null;
 
         try {
             const token = DecodeToken();
-            if (!token) return;
+            if (!token) return null;
 
             const { company } = token;
             const res = await axiosInstance.get(`/posinnovate/sale/cash/${company}/${point}`);
 
             setSessionId(res.data);
+            return res.data;
         } catch (err) {
+            setSessionId(null);
             toast.error("No se pudo obtener la sesión de caja");
+            return null;
         }
     };
 
-    return {sessionId, GET_SessionId};
+    const clearSessionId = () => setSessionId(null);
+
+    return {sessionId, GET_SessionId, clearSessionId};
 }
