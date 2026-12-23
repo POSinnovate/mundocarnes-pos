@@ -189,7 +189,6 @@ export default function CashSale() {
         const savedTabs = localStorage.getItem("cashSaleTabs");
         if (savedTabs) {
             try {
-        const submittedTabId = activeTab.id;
                 const parsedTabs = JSON.parse(savedTabs);
                 // Opcional: Si el backup está vacío, retornar el estado inicial
                 if (parsedTabs && parsedTabs.length > 0) {
