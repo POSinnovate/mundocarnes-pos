@@ -97,7 +97,6 @@ export default function CashSale() {
 
 
 
-    const [selectedCustomer, setSelectedCustomer] = useState(null); // cliente elegido
     const today = moment().tz("America/Bogota").format("YYYY-MM-DD");
     const token = DecodeToken()     
     const sp = useMemo(() => { return salePoints?.find(sp => sp.user === token.id)}, [salePoints, token?.id])  //Punto de venta del usuario]
@@ -144,7 +143,7 @@ export default function CashSale() {
     const initalData = {
         document: { id: ""},
         date: today,
-        customer: selectedCustomer,
+        customer: null,
         cost_center: "",
         stamp: { send: true },
         mail: { send: false },
@@ -190,6 +189,7 @@ export default function CashSale() {
         const savedTabs = localStorage.getItem("cashSaleTabs");
         if (savedTabs) {
             try {
+        const submittedTabId = activeTab.id;
                 const parsedTabs = JSON.parse(savedTabs);
                 // Opcional: Si el backup está vacío, retornar el estado inicial
                 if (parsedTabs && parsedTabs.length > 0) {
@@ -366,6 +366,12 @@ export default function CashSale() {
     =========================================================================*/
     // Totales del tab activo
     const activeTab = tabs.find((t) => t.id === activeTabId) || tabs[0]
+    const selectedCustomer = activeTab?.client || null
+    const setSelectedCustomer = (customer, tabId = activeTabId) => {
+        setTabs((prev) =>
+            prev.map((t) => (t.id === tabId ? { ...t, client: customer } : t))
+        );
+    };
     //console.log("Cariito activo", activeTab)
     const subtotal = activeTab.cart.reduce((accumulated, item) => accumulated + item.subtotal, 0)
     const tax5Total = activeTab.cart.reduce((accumulated, item) => accumulated + item.tax5, 0)
@@ -413,8 +419,17 @@ export default function CashSale() {
         return parseFloat(normalized) || 0;
     };
 
-    const formatMoneyInput = (value) => {
+    const formatMoneyInput = (value, allowDecimals = true) => {
         if (value === null || value === undefined || value === "") return "";
+
+        if (!allowDecimals) {
+            const digitsOnly = value.toString().replace(/\D/g, "");
+            if (!digitsOnly) return "";
+            return Number(digitsOnly).toLocaleString("es-CO", {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            });
+        }
         
         let str = value.toString();
         
@@ -451,7 +466,8 @@ export default function CashSale() {
 
     const [paymentValues, setPaymentValues] = useState({}); //Valores ingresados en los metodos de pago
     const handlePaymentChange = (id, value) => {
-        const formatted = formatMoneyInput(value);
+        const isCash = id === cashMethodId || sp?.methods?.find(m => m.id === id)?.name?.toLowerCase().includes("efectivo");
+        const formatted = formatMoneyInput(value, !isCash);
         setPaymentValues(prev => ({
             ...prev,
             [id]: formatted
@@ -507,6 +523,7 @@ export default function CashSale() {
         isSubmittingRef.current = true;
 
         try {
+        const submittedTabId = activeTab.id;
 
         let activeSessionId = sessionId;
         if (!activeSessionId) {
@@ -645,20 +662,14 @@ export default function CashSale() {
         if (invoice) {
             console.log("Factura a imprimir: ", {...invoice, invoiceItem: itemsPOS})
             setIsInvoicePrinting({...invoice, invoiceItem: itemsPOS});
-            // Limpiar carrito y cliente
+            // Limpiar carrito y cliente solo de la pestaña facturada
             setTabs((prev) =>
                 prev.map((t) =>
-                t.id === activeTabId ? { ...t, cart: [], client: null } : t
+                t.id === submittedTabId ? { ...t, cart: [], client: null } : t
                 )
             );
-            // Actualizar localStorage también
-            const updatedTabs = tabs.map((t) =>
-                t.id === activeTabId ? { ...t, cart: [], client: null } : t
-            );
-            localStorage.setItem("cashSaleTabs", JSON.stringify(updatedTabs));
 
             setPaymentValues({}); // limpiar pagos
-            setSelectedCustomer(null); // limpiar cliente   
             setModeDatafono(false)
         }
         } finally {
@@ -957,7 +968,11 @@ export default function CashSale() {
 
                 <hr className="border-amber-200/20 w-[90%]" />
 
-                <ClientSearch setCustomer={setSelectedCustomer} selectedCustomer={selectedCustomer}/>
+                <ClientSearch
+                    key={activeTab.id}
+                    setCustomer={(customer) => setSelectedCustomer(customer, activeTab.id)}
+                    selectedCustomer={selectedCustomer}
+                />
 
                 {/* Indicador de Modo de Facturación configurado en el Punto de Venta (solo lectura) */}
                 <div className="flex items-center justify-center p-2 bg-amber-500/10 rounded-lg border border-amber-500/20 my-2 w-full">

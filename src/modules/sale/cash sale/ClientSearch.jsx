@@ -14,12 +14,18 @@ const LOCAL_DEFAULT_CUSTOMER = {
 };
 
 
+let cachedDefaultCustomer = null;
+
+const formatClientName = (name) =>
+  Array.isArray(name) ? name.join(" ") : name || "Consumidor Final";
+
+
 export default function ClientSearch({ setCustomer, selectedCustomer }) {
   const { GET_CustomerSiigoByIdentification } = useCustomerSiigo();
 
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(selectedCustomer?.identification || "");
   const [customerList, setCustomerList] = useState([]);
-  const [isSelectedClient, setSelectedClient] = useState(null);
+  const [isSelectedClient, setSelectedClient] = useState(selectedCustomer || null);
 
   const CONSUMIDOR_FINAL_DOCUMENT = "222222222222";
 
@@ -33,19 +39,30 @@ export default function ClientSearch({ setCustomer, selectedCustomer }) {
     },
   });
 
-  const loadDefaultCustomer = async () => {
+  const loadDefaultCustomer = async (isCancelled = () => false) => {
+    if (cachedDefaultCustomer) {
+      if (isCancelled()) return;
+      setCustomer(cachedDefaultCustomer);
+      setSelectedClient(cachedDefaultCustomer);
+      setSearchTerm(cachedDefaultCustomer.identification || CONSUMIDOR_FINAL_DOCUMENT);
+      return;
+    }
+
     try {
       const result = await GET_CustomerSiigoByIdentification(CONSUMIDOR_FINAL_DOCUMENT);
+      if (isCancelled()) return;
 
       if (result && result.length > 0) {
         const cf = mapCustomer(result[0]);
+        cachedDefaultCustomer = cf;
         setCustomer(cf);
-        setSelectedClient(result[0]);
-        setSearchTerm(CONSUMIDOR_FINAL_DOCUMENT);
+        setSelectedClient(cf);
+        setSearchTerm(cf.identification || CONSUMIDOR_FINAL_DOCUMENT);
       } else {
         throw new Error("No encontrado en Siigo");
       }
     } catch (error) {
+      if (isCancelled()) return;
       console.warn("Siigo no disponible, usando cliente local");
 
       setCustomer(LOCAL_DEFAULT_CUSTOMER);
@@ -58,9 +75,19 @@ export default function ClientSearch({ setCustomer, selectedCustomer }) {
 
 
   useEffect(() => {
+    let cancelled = false;
+
     if (!selectedCustomer) {
-      loadDefaultCustomer();
+      loadDefaultCustomer(() => cancelled);
+    } else {
+      setSelectedClient(selectedCustomer);
+      setSearchTerm(selectedCustomer.identification || "");
+      setCustomerList([]);
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, [selectedCustomer]);
 
 
@@ -132,7 +159,7 @@ export default function ClientSearch({ setCustomer, selectedCustomer }) {
               onClick={() => handleSelectClient(client)}
               className="p-2 cursor-pointer hover:bg-[#8B1E1E] text-white"
             >
-              <div className="font-semibold">{client.name.join(" ")}</div>
+              <div className="font-semibold">{formatClientName(client.name)}</div>
               <div className="text-sm text-gray-300">CC: {client.identification}</div>
               <div className="text-xs text-gray-400">{client.address?.address}</div>
             </li>
@@ -145,7 +172,7 @@ export default function ClientSearch({ setCustomer, selectedCustomer }) {
         <div className="p-3 mt-2 bg-[#6E1515] rounded text-white text-sm space-y-1">
           <div>
             <span className="font-semibold">Cliente:</span>{" "}
-            {isSelectedClient.name.join(" ")}
+            {formatClientName(isSelectedClient.name)}
           </div>
           <div>
             <span className="font-semibold">Dirección:</span>{" "}
