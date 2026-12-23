@@ -114,5 +114,25 @@ export default function useInvoiceSiigo() {
     }
   };
 
-  return { isLoading, POST_InvoiceSiigo };
+  const PUT_InvoicePOS = async (invoiceId, updates) => {
+    setLoading(true);
+    try {
+      const token = DecodeToken();
+      if (!token) return null;
+
+      const payload = { ...updates, company: token.company };
+      const res = await axiosInstance.put(`/posinnovate/sale/invoice/pos/${invoiceId}`, payload);
+      toast.success(res?.message || "Factura actualizada correctamente");
+      return res?.data;
+    } catch (error) {
+      const errorMsg =
+        error?.message || error?.response?.data?.message || "Error al actualizar la factura";
+      toast.error(errorMsg);
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return { isLoading, POST_InvoiceSiigo, PUT_InvoicePOS };
 }

@@ -72,5 +72,5 @@ export default function useReport() {
 
 
 
-  return { isLoading, totalPages, invoices, totalCount, sessionStatic, GET_SessionStatic, GET_InvoicesByDate, GET_InvoicesToExport };
+  return { isLoading, totalPages, invoices, setInvoices, totalCount, sessionStatic, GET_SessionStatic, GET_InvoicesByDate, GET_InvoicesToExport };
 }

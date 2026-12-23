@@ -11,9 +11,10 @@ import DecodeToken from "../../api/decode";
 import useUser from "../../hooks/user/useUser";
 import InvoicePrinter from "../../components/shared/invoiceQzTry";
 import { Select } from "../../components/ui/select"
+import InvoiceDetailPanel from "./InvoiceDetailPanel";
 
 export default function Invoices () {
-    const {isLoading, invoices, totalPages, totalCount, GET_InvoicesByDate, GET_InvoicesToExport} = useReport();
+    const {isLoading, invoices, setInvoices, totalPages, totalCount, GET_InvoicesByDate, GET_InvoicesToExport} = useReport();
     const token = DecodeToken()
     const {usersPOS} = useUser()
 
@@ -24,6 +25,7 @@ export default function Invoices () {
     const [totalFilter, setTotalFilter] = useState("");
     const [debouncedTotal, setDebouncedTotal] = useState("");
     const [isPrintInvoice, setPrintInvoice] = useState(null);
+    const [selectedInvoice, setSelectedInvoice] = useState(null);
     const [localPage, setLocalPage] = useState(1);
     const [exporting, setExporting] = useState(false)
 
@@ -58,6 +60,13 @@ export default function Invoices () {
 
     const handleNextPage = () => {
         setLocalPage(prev => Math.min(totalPages, prev + 1));
+    };
+
+    const handleInvoiceUpdated = (updatedInvoice) => {
+        setSelectedInvoice(updatedInvoice);
+        setInvoices((prev) =>
+            prev.map((item) => (item.id === updatedInvoice.id ? updatedInvoice : item))
+        );
     };
 
     return (
@@ -211,14 +220,16 @@ export default function Invoices () {
                                 </td>
                                 <td className="px-4 py-2 text-center">
                                     <button
-                                        className="p-2 rounded-full hover:bg-gray-100 text-[#841A1A] transition"
-                                        onClick={() => console.log("Ver detalles:", inv)}
+                                        className="p-2 rounded-full cursor-pointer hover:bg-gray-100 text-[#841A1A] transition"
+                                        onClick={() => setSelectedInvoice(inv)}
+                                        title="Ver detalles de la factura"
                                         >
                                         <Eye size={18} />
                                     </button>
                                     <button
                                         className="p-2 rounded-full cursor-pointer hover:bg-amber-200 font-semibold text-[#841A1A] transition"
                                         onClick={() => setPrintInvoice(inv)}
+                                        title="Imprimir factura"
                                         >
                                         <Printer size={18} />
                                     </button>
@@ -255,6 +266,15 @@ export default function Invoices () {
                     </button>
                 </div>
             </section>
+
+            {selectedInvoice && (
+                <InvoiceDetailPanel
+                    invoice={selectedInvoice}
+                    onClose={() => setSelectedInvoice(null)}
+                    onPrint={(inv) => setPrintInvoice(inv)}
+                    onInvoiceUpdated={handleInvoiceUpdated}
+                />
+            )}
 
             {isPrintInvoice &&  <InvoicePrinter invoice={isPrintInvoice} onFinish={() => setPrintInvoice(null)}/> }
         </>
