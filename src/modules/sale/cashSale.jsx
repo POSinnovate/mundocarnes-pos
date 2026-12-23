@@ -948,10 +948,13 @@ export default function CashSale() {
                         <input
                             ref={m.id === cashMethodId ? cashInputRef : m.id === transferMethodId ? transferInputRef : null}
                             type="text"
+                            inputMode={m.id === cashMethodId ? "numeric" : "decimal"}
+                            autoComplete="off"
+                            autoCorrect="off"
+                            spellCheck={false}
                             className="bg-[#6E1515] w-1/2 px-4 py-1 rounded-lg outline-none text-white"
                             value={paymentValues[m.id] || ""}
                             onChange={(e) => handlePaymentChange(m.id, e.target.value)}
-                            name="payment"
                         />
                     </section>
                 ))}
