@@ -144,7 +144,7 @@ export default function SalePoint () {
                                                             : "bg-amber-200 text-amber-900"
                                                     }`}
                                                 >
-                                                    {sp.direct_invoicing !== false ? "⚡ Directo Siigo" : "🕒 POS Rápido (20 min)"}
+                                                    {sp.direct_invoicing !== false ? "⚡ Directo Siigo" : "🕒 POS Rápido (30 min)"}
                                                 </span>
                                             </td>
                                             <td className="p-4">{sp.opened_at || "DD-MM-AA HH:MM"}</td>
@@ -246,12 +246,12 @@ export default function SalePoint () {
                                             <span className="font-semibold text-sm flex items-center gap-2">
                                                 {isSalePoint.direct_invoicing !== false
                                                     ? "⚡ Facturación Directa con Siigo (En vivo)"
-                                                    : "🕒 Facturación POS Rápida (Sincroniza cada 20 min en segundo plano)"}
+                                                    : "🕒 Facturación POS Rápida (Sincroniza cada 30 min en segundo plano)"}
                                             </span>
                                             <span className="text-xs opacity-80">
                                                 {isSalePoint.direct_invoicing !== false
                                                     ? "Cada venta se envía al instante a Siigo antes de imprimir."
-                                                    : "La venta se guarda al instante en caja y se sincroniza automáticamente con Siigo cada 20 minutos y al cerrar caja."}
+                                                    : "La venta se guarda al instante en caja y se sincroniza automáticamente con Siigo cada 30 minutos y al cerrar caja."}
                                             </span>
                                         </div>
                                         <button

@@ -11,7 +11,7 @@ export default function useInvoiceSiigo() {
   /**
    * Facturar venta:
    * @param {object} invoice Datos de la venta
-   * @param {boolean} isDirect true = Facturación directa con Siigo en vivo, false = Facturación POS con sincronización en 5 min
+   * @param {boolean} isDirect true = Facturación directa con Siigo en vivo, false = Facturación POS con sincronización cada 30 min
    */
   const POST_InvoiceSiigo = async (invoice, isDirect = true) => {
     if (isSubmittingRef.current) {
@@ -96,11 +96,11 @@ export default function useInvoiceSiigo() {
           cufe: "Pendiente...",
           sync_mode: "async"
         };
-        console.log("Guardando en POS (Asíncrono 5 min):", payloadPOS);
+        console.log("Guardando en POS (Asíncrono 30 min):", payloadPOS);
 
         // Guardar directamente en base local sin esperar a Siigo
         const resPOS = await axiosInstance.post(`/posinnovate/sale/invoice/pos`, payloadPOS);
-        toast.success("Venta guardada en POS. Se sincronizará con Siigo en segundo plano.");
+        toast.success("Venta guardada en POS. Se sincronizará con Siigo automáticamente cada 30 min.");
 
         return resPOS?.data;
       }

@@ -979,7 +979,7 @@ export default function CashSale() {
                 {/* Indicador de Modo de Facturación configurado en el Punto de Venta (solo lectura) */}
                 <div className="flex items-center justify-center p-2 bg-amber-500/10 rounded-lg border border-amber-500/20 my-2 w-full">
                     <span className="text-xs font-semibold flex items-center gap-1.5">
-                        {isDirectSiigo ? "⚡ Modo: Directo Siigo (En vivo)" : "🕒 Modo: POS Rápido (Sincroniza cada 20 min)"}
+                        {isDirectSiigo ? "⚡ Modo: Directo Siigo (En vivo)" : "🕒 Modo: POS Rápido (Sincroniza cada 30 min)"}
                     </span>
                 </div>
 
