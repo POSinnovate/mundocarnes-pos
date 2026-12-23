@@ -128,23 +128,14 @@ export default function InvoiceDetailPanel({ invoice, onClose, onPrint, onInvoic
   const hasNegativePayment = Object.values(paymentDraft).some((v) => Number(v) < 0 || Number.isNaN(Number(v)));
   const isPaymentValid = !hasNegativePayment && Math.abs(paymentDiff) <= 0.01;
 
-  const openPaymentEditor = (presetKey = null) => {
+  const openPaymentEditor = () => {
     if (!editable) return;
-    if (presetKey) {
-      setPaymentDraft({
-        receipt_cash: presetKey === "receipt_cash" ? invoiceTotal : 0,
-        receipt_transfer: presetKey === "receipt_transfer" ? invoiceTotal : 0,
-        receipt_davivienda: presetKey === "receipt_davivienda" ? invoiceTotal : 0,
-        receipt_datafono: presetKey === "receipt_datafono" ? invoiceTotal : 0,
-      });
-    } else {
-      setPaymentDraft({
-        receipt_cash: Number(invoice.receipt_cash || 0),
-        receipt_transfer: Number(invoice.receipt_transfer || 0),
-        receipt_davivienda: Number(invoice.receipt_davivienda || 0),
-        receipt_datafono: Number(invoice.receipt_datafono || 0),
-      });
-    }
+    setPaymentDraft({
+      receipt_cash: Number(invoice.receipt_cash || 0),
+      receipt_transfer: Number(invoice.receipt_transfer || 0),
+      receipt_davivienda: Number(invoice.receipt_davivienda || 0),
+      receipt_datafono: Number(invoice.receipt_datafono || 0),
+    });
     setEditingPayment(true);
   };
 
@@ -525,12 +516,6 @@ export default function InvoiceDetailPanel({ invoice, onClose, onPrint, onInvoic
                 {activePaymentMethods.length > 0 ? (
                   activePaymentMethods.map(({ key, label, icon: Icon }) => {
                     const amount = Number(invoice[key] || 0);
-                    const quickTarget =
-                      key === "receipt_cash"
-                        ? { key: "receipt_transfer", label: "Cambiar a Transferencia" }
-                        : key === "receipt_transfer"
-                        ? { key: "receipt_cash", label: "Cambiar a Efectivo" }
-                        : null;
 
                     return (
                       <div
@@ -541,37 +526,11 @@ export default function InvoiceDetailPanel({ invoice, onClose, onPrint, onInvoic
                           <div className="p-2 rounded-lg bg-[#841A1A]/10 text-[#841A1A]">
                             <Icon size={16} />
                           </div>
-                          <div>
-                            <p className="text-sm font-semibold text-gray-800">{label}</p>
-                            <p className="text-xs text-gray-500">
-                              {formatDecimal(amount, true)}
-                            </p>
-                          </div>
+                          <p className="text-sm font-semibold text-gray-800">{label}</p>
                         </div>
-
-                        {editable && (
-                          <div className="flex items-center gap-1.5">
-                            {quickTarget && (
-                              <button
-                                type="button"
-                                onClick={() => openPaymentEditor(quickTarget.key)}
-                                className="text-xs font-semibold text-[#841A1A] bg-amber-100/80 hover:bg-amber-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer transition"
-                                title={quickTarget.label}
-                              >
-                                <ArrowLeftRight size={13} />
-                                {quickTarget.label}
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => openPaymentEditor()}
-                              className="p-1.5 rounded-lg text-gray-600 hover:bg-gray-200 hover:text-[#841A1A] cursor-pointer transition"
-                              title={`Editar ${label}`}
-                            >
-                              <Pencil size={15} />
-                            </button>
-                          </div>
-                        )}
+                        <p className="text-sm font-bold text-gray-800">
+                          {formatDecimal(amount, true)}
+                        </p>
                       </div>
                     );
                   })
