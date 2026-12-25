@@ -57,7 +57,7 @@ export default function PaymentMethodPage() {
 
         const daysToAdd = plan?.billing_cycle === "monthly" ? 30 : 365;
         const end = start.clone().add(daysToAdd, "days");
-        const notice = end.clone().subtract(2, "days");
+        const notice = end.clone().subtract(3, "days");
 
         return {
             start_date: start.format("YYYY-MM-DD"),

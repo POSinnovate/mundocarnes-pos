@@ -18,10 +18,9 @@ export default function AppLayout() {
     const token = DecodeToken()
     const {plan, GET_Plan} = usePlan()
 
-    const today = moment().tz("America/Bogota").format("YYYY-MM-DD")
     const [showPaymentWarning, setShowPaymentWarning] = useState(false)
     const [showSuspendedWarning, setShowSuspendedWarning] = useState(false)
-    const daysRemaining = moment(plan?.end_date).diff(moment(today), 'days');
+    const [daysRemaining, setDaysRemaining] = useState(null)
 
     const headerRef = useRef()
     const navigate = useNavigate()
@@ -48,39 +47,79 @@ export default function AppLayout() {
         return () => window.removeEventListener("resize", updateHeight);
     }, []);
 
-    // useEffect para CARGAR el plan (solo en el montaje)
+    // Cargar el plan para TODOS los usuarios autenticados y refrescar periódicamente
+    // (evita que pestañas abiertas de un día para otro pierdan el aviso de pago)
     useEffect(() => {
-        if(token?.rol === "admin"){ 
-            GET_Plan()
-        }
-    }, [])
+        if (!token) return;
 
-    // useEffect para EVALUAR el plan (cada vez que 'plan' cambia/se carga)
-    useEffect(() => {
-        if (plan && plan?.payment_notice && plan?.end_date) {
-            // Convertir las fechas a objetos moment para una comparación robusta
-            const paymentNoticeDate = moment(plan.payment_notice)
-            const endDate = moment(plan.end_date)
-            const currentDate = moment(today)
-            console.log(currentDate)
+        GET_Plan();
 
-            // Evalúa si la fecha actual está DENTRO del período de aviso:
-            // Es decir, si la fecha actual es >= fecha de aviso Y <= fecha de fin
-            if (currentDate.isSameOrAfter(paymentNoticeDate, 'day') && currentDate.isSameOrBefore(endDate, 'day')) {
-                // Además, si el aviso es sobre 2 días, puedes añadir una condición más:
-                const daysRemaining = endDate.diff(currentDate, 'days')
+        const intervalId = setInterval(() => {
+            GET_Plan();
+        }, 30 * 60 * 1000);
 
-                // Condición: Estamos dentro del período de aviso Y quedan 2 días o menos.
-                if (currentDate.isSameOrAfter(paymentNoticeDate, 'day') && daysRemaining <= 2) {
-                    setShowPaymentWarning(true)
-                } else {
-                    setShowPaymentWarning(false)
-                }
-            } else {
-                setShowPaymentWarning(false)
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === "visible") {
+                GET_Plan();
             }
+        };
+
+        document.addEventListener("visibilitychange", handleVisibilityChange);
+        return () => {
+            clearInterval(intervalId);
+            document.removeEventListener("visibilitychange", handleVisibilityChange);
+        };
+    }, [GET_Plan]);
+
+    // Evaluar el estado del plan y el período de aviso
+    useEffect(() => {
+        if (!plan || !plan?.end_date) {
+            setShowPaymentWarning(false);
+            setShowSuspendedWarning(plan?.status === "suspended" || Boolean(plan?.is_suspended));
+            setDaysRemaining(null);
+            return;
         }
-    }, [plan, today])
+
+        const isSuspended = Boolean(plan?.is_suspended || plan?.status === "suspended");
+        setShowSuspendedWarning(isSuspended);
+
+        if (isSuspended) {
+            setShowPaymentWarning(false);
+            setDaysRemaining(0);
+            return;
+        }
+
+        const todayStr = plan?.server_today || moment().tz("America/Bogota").format("YYYY-MM-DD");
+        const currentDate = moment.tz(todayStr, "YYYY-MM-DD", "America/Bogota").startOf("day");
+        const endDate = moment.tz(plan.end_date, "YYYY-MM-DD", "America/Bogota").startOf("day");
+
+        if (!endDate.isValid()) {
+            setShowPaymentWarning(false);
+            setDaysRemaining(null);
+            return;
+        }
+
+        const computedDaysRemaining =
+            typeof plan?.days_remaining === "number"
+                ? plan.days_remaining
+                : endDate.diff(currentDate, "days");
+        setDaysRemaining(computedDaysRemaining);
+
+        if (typeof plan?.show_payment_warning === "boolean") {
+            setShowPaymentWarning(plan.show_payment_warning);
+            return;
+        }
+
+        const noticeDate = plan?.payment_notice && moment.tz(plan.payment_notice, "YYYY-MM-DD", "America/Bogota").isValid()
+            ? moment.tz(plan.payment_notice, "YYYY-MM-DD", "America/Bogota").startOf("day")
+            : endDate.clone().subtract(3, "days");
+
+        const inNoticeWindow =
+            currentDate.isSameOrAfter(noticeDate, "day") &&
+            currentDate.isSameOrBefore(endDate, "day");
+
+        setShowPaymentWarning(inNoticeWindow);
+    }, [plan])
  
     return (
         <div className={`bg-amber-50  h-screen flex flex-col`}>
@@ -108,24 +147,41 @@ export default function AppLayout() {
                             <p className="text-red-700 flex gap-2 items-center">
                                 <MailWarning />
                                 <span>
-                                    <span className="font-bold">Cuenta suspendida</span> por suscripción vencida. Renueva para continuar usando los servicios.
+                                    <span className="font-bold">Cuenta suspendida</span> por suscripción vencida.{" "}
+                                    {token?.rol === "admin"
+                                        ? "Renueva para continuar usando los servicios."
+                                        : "Comunícate con el administrador para renovar la suscripción."}
                                 </span>
                             </p>
-                            <Link to={"/payment-method"} className="hover:underline text-red-700 font-semibold whitespace-nowrap">
-                                Renovar suscripción
-                            </Link>
+                            {token?.rol === "admin" && (
+                                <Link to={"/payment-method"} className="hover:underline text-red-700 font-semibold whitespace-nowrap">
+                                    Renovar suscripción
+                                </Link>
+                            )}
                         </section>
                     )}
 
                     {!showSuspendedWarning && plan?.status !== 'suspended' && showPaymentWarning && (
                         <section className="bg-amber-200 w-full px-4 py-2 border rounded-lg flex items-center justify-between gap-4 border-amber-300">
-                            <p className="text-amber-700 flex gap-2 items-center">
+                            <p className="text-amber-800 flex gap-2 items-center">
                                 <MailWarning />
-                                Tu suscripción está por vencer: quedan <span className="font-bold">{daysRemaining}</span> días.
+                                <span>
+                                    Tu suscripción está por vencer:{" "}
+                                    <span className="font-bold">
+                                        {daysRemaining === 0
+                                            ? "vence hoy"
+                                            : daysRemaining === 1
+                                                ? "queda 1 día"
+                                                : `quedan ${daysRemaining} días`}
+                                    </span>
+                                    .{token?.rol !== "admin" && " Por favor avisa al administrador para realizar el pago."}
+                                </span>
                             </p>
-                            <Link to={"/payment-method"} className="hover:underline text-amber-700 font-semibold whitespace-nowrap">
-                                Ir al método de pago
-                            </Link>
+                            {token?.rol === "admin" && (
+                                <Link to={"/payment-method"} className="hover:underline text-amber-800 font-semibold whitespace-nowrap">
+                                    Ir al método de pago
+                                </Link>
+                            )}
                         </section>
                     )}
                     <Outlet />

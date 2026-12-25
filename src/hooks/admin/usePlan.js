@@ -1,24 +1,29 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 
 import axiosInstance from "../../api/axiosintance";
 import DecodeToken from "../../api/decode";
-import toast from "react-hot-toast";
 
 export default function usePlan() {
-    const [plan, setPlan] = useState([]);
+    const [plan, setPlan] = useState({});
 
-    const GET_Plan = async  () => {
+    const GET_Plan = useCallback(async () => {
         try {
-
-            const token = DecodeToken()
+            const token = DecodeToken();
             if (!token) return;
 
-            const admin = token.id;
-            const response =  await axiosInstance.get(`/posinnovate/admin/plan/${admin}`);
-            setPlan(response.data);
+            const endpoint =
+                token.rol === "admin"
+                    ? `/posinnovate/admin/plan/${token.id}`
+                    : `/posinnovate/admin/plan/company/${token.company}`;
+
+            const response = await axiosInstance.get(endpoint);
+            if (response?.data) {
+                setPlan(response.data);
+            }
         } catch (error) {
-            toast.error(error.message)
+            console.error("Error al consultar el plan:", error?.message || error);
         }
-    }
-  return { plan, GET_Plan };
+    }, []);
+
+    return { plan, GET_Plan };
 }
